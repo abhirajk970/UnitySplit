@@ -13,6 +13,10 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters long.');
+      return;
+    }
     try {
       await register(name, email, password);
       navigate('/');
@@ -64,6 +68,16 @@ const Register = () => {
               placeholder="••••••••"
               required 
             />
+            <small style={{
+              color: password.length > 0 && password.length < 6 ? '#ef4444' : '#9ca3af',
+              fontSize: '0.78rem',
+              marginTop: '4px',
+              display: 'block'
+            }}>
+              {password.length > 0 && password.length < 6
+                ? `Too short — ${6 - password.length} more character${6 - password.length > 1 ? 's' : ''} needed`
+                : 'At least 6 characters required'}
+            </small>
           </div>
           <button type="submit" className="btn-primary full-width mt-4">
             Sign Up
