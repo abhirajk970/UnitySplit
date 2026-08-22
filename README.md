@@ -1,233 +1,197 @@
 <h1 align="center">
-  💰 UnitySplit
+  ✨ 💰 UnitySplit API 💰 ✨
 </h1>
 
 <p align="center">
-  <b>Smart expense splitting — powered by the Min Cash Flow algorithm</b><br/>
-  A MERN-stack REST API for groups, IOUs, and debt minimization
+  <b>A High-Performance Expense-Splitting REST API & Real-Time Engine</b><br/>
+  Powered by Node.js, Express 5, MongoDB, Redis, and the Minimum Cash Flow Algorithm. 🍃⚡
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Node.js-Express%205-green?logo=node.js" />
-  <img src="https://img.shields.io/badge/Database-MongoDB-47A248?logo=mongodb" />
-  <img src="https://img.shields.io/badge/Auth-JWT-000000?logo=jsonwebtokens" />
-  <img src="https://img.shields.io/badge/security-Helmet%20%2B%20Rate%20Limiting-blue" />
+  <img src="https://img.shields.io/badge/Node.js-v20%2B-green?style=for-the-badge&logo=node.js" />
+  <img src="https://img.shields.io/badge/Express-v5.2-000000?style=for-the-badge&logo=express" />
+  <img src="https://img.shields.io/badge/MongoDB-Atlas-47A248?style=for-the-badge&logo=mongodb" />
+  <img src="https://img.shields.io/badge/Redis-Upstash-DC382D?style=for-the-badge&logo=redis" />
+  <img src="https://img.shields.io/badge/Auth-JWT%20%2B%20OAuth2.0-blue?style=for-the-badge&logo=jsonwebtokens" />
+  <img src="https://img.shields.io/badge/Docs-Swagger%20OpenAPI-85EA2D?style=for-the-badge&logo=swagger" />
 </p>
 
 ---
 
-## ✨ Features
+## 🌟 Overview
 
-- **Auth** — Register, login, JWT-protected sessions, profile updates, password change
-- **Groups** — Create groups with emoji, currency & invite codes; join via code; soft-delete
-- **Smart Expense Splitting** — Three split modes:
-  - `EQUAL` — divide amount equally among participants
-  - `EXACT` — specify custom amounts per person (must sum to total)
-  - `PERCENTAGE` — specify % per person (must sum to 100)
-- **Debt Minimization** — Min Cash Flow algorithm computes the fewest transactions to settle all debts
-- **Real-World Settlements** — Mark and track when debts are paid in real life
-- **Personal IOUs** — Peer-to-peer debt tracking with approve / reject / delete
-- **Security** — Helmet headers, request rate limiting, body size limits, centralized error handling
-- **Logging** — Morgan HTTP request logs
-- **Validation** — express-validator on every route with structured 422 error responses
+**UnitySplit API** is an enterprise-grade backend service designed to simplify group expenses, calculate optimal debt settlements, and process real-time financial updates.
+
+Engineered with a focus on **algorithmic efficiency**, **security**, and **event-driven background workers**, it reduces $N^2$ debt chains down to $\le N-1$ transactions using a greedy Minimum Cash Flow solver.
+
+> 📖 **Interactive API Documentation**: Run locally and visit `http://localhost:5000/api/docs` to explore live Swagger UI endpoints!
 
 ---
 
-## 🗂️ Project Structure
+## 🚀 Key Backend Capabilities
 
-```
-UnitySplit/
-├── backend/                  # Express API
-│   ├── controllers/
-│   │   ├── authController.js
-│   │   ├── groupController.js
-│   │   ├── transactionController.js
-│   │   └── settlementController.js
-│   ├── middleware/
-│   │   ├── authMiddleware.js  # JWT verify
-│   │   ├── errorHandler.js   # AppError + centralized handler
-│   │   └── validate.js       # express-validator runner
-│   ├── models/
-│   │   ├── User.js
-│   │   ├── Group.js
-│   │   ├── Transaction.js
-│   │   └── Settlement.js     # Real-world payment records
-│   ├── routes/
-│   │   ├── auth.js
-│   │   ├── groups.js
-│   │   ├── transactions.js
-│   │   └── settlements.js
-│   ├── validators/
-│   │   ├── authValidators.js
-│   │   ├── groupValidators.js
-│   │   └── transactionValidators.js
-│   ├── utils/
-│   │   └── solver.js         # Min Cash Flow algorithm
-│   ├── test/
-│   │   └── smoke.js          # 23-assertion end-to-end smoke test
-│   ├── .env                  # (not committed)
-│   ├── server.js
-│   └── package.json
-└── frontend/                 # React + Vite client
-```
+### 🧮 1. Algorithmic Debt Solver (Min Cash Flow)
+- Computes optimal settlement plans to minimize net financial transfers within a group.
+- Preserves exact integer precision in paise (minor units) to prevent floating-point rounding errors.
+- Reduces complex payment webs to minimal direct transfers in $\mathcal{O}(V \log V)$ time complexity.
+
+### 🛡️ 2. Security & Refresh Token Rotation
+- **Dual-Token Auth**: Short-lived JWT Access Tokens + Opaque Refresh Tokens persisted in MongoDB.
+- **Refresh Family Revocation**: Automatic detection of token reuse / replay attacks that instantly revokes the compromised token family.
+- **Social OAuth 2.0**: Built-in Google OAuth 2.0 ID Token verification.
+- **Hardened Middleware**: Helmet security headers (`same-origin-allow-popups`), rate-limiting, and express-validator request sanitization.
+
+### ⚡ 3. Real-Time WebSockets & Event Architecture
+- **Socket.io Sync**: Real-time broadcast for group messages, live typing indicators, and instant debt settlement notifications.
+- **Background Workers**: Redis / BullMQ workers for asynchronous receipt processing (OCR) and PDF report generation.
+- **Database Indexing**: Optimized MongoDB schemas with TTL (Time-To-Live) auto-expiry indexes for temporary guest workspaces.
 
 ---
 
-## ⚙️ Setup
+## 🗂️ Backend Architecture
 
-### Prerequisites
-- Node.js 18+
-- MongoDB (local or Atlas)
-
-### 1. Clone the repo
-```bash
-git clone https://github.com/abhirajk970/UnitySplit.git
-cd UnitySplit/backend
-```
-
-### 2. Configure environment
-Create `backend/.env`:
-```env
-PORT=5000
-MONGODB_URI=mongodb://localhost:27017/unitysplit
-JWT_SECRET=your_super_secret_key
-NODE_ENV=development
-CLIENT_ORIGIN=http://localhost:5173
-```
-
-### 3. Install dependencies & run
-```bash
-npm install
-npm run dev      # Development (nodemon)
-npm start        # Production
+```text
+backend/
+├── controllers/            # Route handler logic & HTTP response formatting
+│   ├── authController.js   # User registration, login, refresh, & Google OAuth
+│   ├── groupController.js  # Group creation, invite codes, member management
+│   ├── transactionController.js # Expenses, split modes & IOUs
+│   ├── settlementController.js  # Real-world debt settlement records
+│   └── receiptController.js     # Receipt uploads & Mindee OCR integration
+├── middleware/
+│   ├── authMiddleware.js   # JWT verification & role authorization
+│   ├── errorHandler.js     # Centralized AppError handling & log formatting
+│   └── validate.js         # Request payload validator runner
+├── models/                 # Mongoose schemas & database indexes
+│   ├── User.js             # User profiles, preferences, & OAuth fields
+│   ├── Group.js            # Groups, invite codes, & currency settings
+│   ├── Transaction.js      # Expenses with EQUAL, EXACT, & PERCENTAGE splits
+│   ├── Settlement.js       # Verified settlement payment audit log
+│   └── RefreshToken.js     # Refresh token families & hash storage
+├── routes/                 # Express router definitions
+├── services/               # Core business logic layer
+│   ├── authService.js      # Session management & OAuth verification
+│   ├── ledgerService.js    # Double-entry ledger audit trailing
+│   └── demoService.js      # Auto-seeded sandbox demo workspace generator
+├── utils/
+│   └── solver.js           # Min Cash Flow algorithm engine
+├── docs/                   # Swagger OpenAPI 3.0 specs
+├── test/                   # Jest test suites & end-to-end smoke tests
+└── server.js               # Application bootstrapper & socket initialization
 ```
 
 ---
 
 ## 📡 API Reference
 
-### Auth — `/api/auth`
+### 🔐 Authentication (`/api/auth`)
 
-| Method | Route | Auth | Description |
-|--------|-------|------|-------------|
-| `POST` | `/register` | ❌ | Register new user |
-| `POST` | `/login` | ❌ | Login, returns JWT |
-| `GET` | `/me` | ✅ | Get current user profile |
-| `PUT` | `/me` | ✅ | Update name, avatar, currency preference |
-| `PUT` | `/change-password` | ✅ | Change password |
-| `GET` | `/users?search=` | ✅ | Search users by name/email |
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `POST` | `/register` | ❌ | Register new account |
+| `POST` | `/login` | ❌ | Authenticate email & password |
+| `POST` | `/google` | ❌ | Authenticate via Google OAuth 2.0 ID Token |
+| `POST` | `/refresh` | 🍪 | Silently rotate refresh token cookie |
+| `POST` | `/demo-session` | ❌ | Launch auto-seeded guest workspace |
+| `GET` | `/me` | ✅ | Get authenticated profile |
+| `PUT` | `/me` | ✅ | Update profile preferences & avatar |
+| `POST` | `/logout` | ✅ | Revoke all active sessions |
 
-### Groups — `/api/groups`
+### 👥 Groups & Expenses (`/api/groups`)
 
-| Method | Route | Auth | Description |
-|--------|-------|------|-------------|
-| `POST` | `/` | ✅ | Create a group |
-| `GET` | `/?page=&limit=` | ✅ | List my groups (paginated) |
-| `GET` | `/:id` | ✅ | Get group + all expenses |
-| `DELETE` | `/:id` | ✅ | Archive group (creator only) |
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `POST` | `/` | ✅ | Create new expense group |
+| `GET` | `/` | ✅ | List user groups (paginated) |
+| `GET` | `/:id` | ✅ | Fetch group details & expenses |
 | `POST` | `/join` | ✅ | Join group via invite code |
-| `POST` | `/:id/expenses` | ✅ | Add expense |
-| `PUT` | `/:id/expenses/:eId` | ✅ | Edit expense (payer only) |
-| `DELETE` | `/:id/expenses/:eId` | ✅ | Delete expense |
-| `GET` | `/:id/settle` | ✅ | Get Min Cash Flow settlement plan |
+| `POST` | `/:id/expenses` | ✅ | Add group expense (`EQUAL`, `EXACT`, `PERCENTAGE`) |
+| `GET` | `/:id/settle` | ✅ | Calculate Minimum Cash Flow settlement plan |
 
-### Transactions (IOUs) — `/api/transactions`
+### 💳 Personal IOUs & Settlements (`/api/transactions` & `/api/settlements`)
 
-| Method | Route | Auth | Description |
-|--------|-------|------|-------------|
-| `POST` | `/` | ✅ | Create personal IOU |
-| `GET` | `/?status=&page=` | ✅ | Get my IOUs (filtered, paginated) |
-| `PUT` | `/:id/approve` | ✅ | Approve IOU (recipient) |
-| `PUT` | `/:id/reject` | ✅ | Reject IOU (recipient) |
-| `DELETE` | `/:id` | ✅ | Delete PENDING IOU (creator) |
-
-### Settlements — `/api/settlements`
-
-| Method | Route | Auth | Description |
-|--------|-------|------|-------------|
-| `POST` | `/` | ✅ | Record a real-world payment |
-| `GET` | `/group/:groupId` | ✅ | Get all settlements for a group |
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `POST` | `/transactions` | ✅ | Create personal peer-to-peer IOU |
+| `GET` | `/transactions` | ✅ | Filter personal IOUs by status |
+| `PUT` | `/transactions/:id/approve` | ✅ | Approve pending IOU |
+| `POST` | `/settlements` | ✅ | Record verified real-world debt payment |
 
 ---
 
-## 🔀 Split Types
+## 🧮 Debt Solver Implementation
 
-When adding a group expense, specify `splitType`:
+The greedy Minimum Cash Flow algorithm (`utils/solver.js`) processes net balances as follows:
 
-```jsonc
-// EQUAL — split evenly (default)
-{ "splitType": "EQUAL", "participants": ["userId1", "userId2"] }
+$$\text{Net Balance}_i = \sum \text{Paid}_i - \sum \text{Owed}_i$$
 
-// EXACT — custom amounts (must sum to `amount`)
-{ "splitType": "EXACT", "splits": [
-    { "userId": "uid1", "amount": 400 },
-    { "userId": "uid2", "amount": 200 }
-]}
-
-// PERCENTAGE — percentage shares (must sum to 100)
-{ "splitType": "PERCENTAGE", "splits": [
-    { "userId": "uid1", "percentage": 70 },
-    { "userId": "uid2", "percentage": 30 }
-]}
-```
+1. Calculate net financial balance for every participant.
+2. Separate into sets of **Debtors** ($\text{Net} < 0$) and **Creditors** ($\text{Net} > 0$).
+3. Settles maximal debts iteratively by matching the largest debtor to the largest creditor, guaranteeing $\le N-1$ transactions.
 
 ---
 
-## 🧮 Min Cash Flow Algorithm
+## ⚙️ Environment & Setup
 
-The settlement solver (`utils/solver.js`) computes the **minimum number of transactions** needed to settle all debts within a group:
+### Prerequisites
+- **Node.js**: `v18.0.0` or higher
+- **MongoDB**: Local instance or MongoDB Atlas URI
 
-1. Compute each member's **net balance** (total paid − total owed)
-2. Split into **debtors** (negative balance) and **creditors** (positive balance)
-3. Greedily match debtors to creditors — settling the largest amounts first
-
-This reduces N² payment chains to at most N−1 transactions.
-
----
-
-## 🧪 Smoke Test
-
-Run the included end-to-end test (requires server running):
+### 1. Clone & Configure
 ```bash
-# Terminal 1
-NODE_ENV=test node server.js
-
-# Terminal 2
-npm run test:smoke
+git clone https://github.com/abhirajk970/UnitySplit.git
+cd UnitySplit/backend
 ```
 
-Covers 23 scenarios across auth, groups, expenses, settlements, and IOUs.
+Create `.env` file in `backend/`:
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=mongodb://localhost:27017/unitysplit
+JWT_SECRET=your_strong_jwt_secret
+GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
+CLIENT_ORIGIN=http://localhost:5173
+```
+
+### 2. Install & Start
+```bash
+npm install
+
+# Development mode with Nodemon
+npm run dev
+
+# Run automated test suites
+npm test
+```
 
 ---
 
-## 🔒 Security
+## 🧪 Testing & Verification
 
-| Feature | Implementation |
-|---|---|
-| Security headers | `helmet` |
-| Auth brute-force protection | Rate limit: 10 req / 15 min on `/api/auth` |
-| Global rate limit | 100 req / 15 min |
-| Body size limit | 10 KB |
-| Password hashing | `bcryptjs` (salt rounds: 10) |
-| Token auth | `jsonwebtoken` (30-day expiry) |
+Includes unit test coverage for algorithmic correctness, OAuth verification, and end-to-end integration:
 
----
+```bash
+# Run Jest test suites
+npm test
 
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Runtime | Node.js 18+ |
-| Framework | Express 5 |
-| Database | MongoDB + Mongoose 9 |
-| Auth | JWT + bcryptjs |
-| Validation | express-validator |
-| Security | Helmet, express-rate-limit |
-| Logging | Morgan |
-| Frontend | React 18 + Vite |
+# Run API health check
+curl http://localhost:5000/health
+```
 
 ---
 
-## 📄 License
+## 🛠️ Tech Stack & Middleware
 
-ISC
+- **Runtime**: Node.js & Express 5
+- **Database**: MongoDB Atlas + Mongoose 9
+- **Caching & Queues**: Upstash Redis & BullMQ
+- **Authentication**: JWT, OAuth 2.0, bcryptjs
+- **Security**: Helmet, Express Rate Limit, Cookie Parser
+- **Real-Time**: Socket.IO
+- **Testing**: Jest
+
+---
+
+<p align="center">
+  Made with 💚 for clean code, robust backend engineering, and algorithmic efficiency.
+</p>
