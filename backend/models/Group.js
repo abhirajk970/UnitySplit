@@ -5,6 +5,7 @@ const groupSchema = new mongoose.Schema({
     type: String,
     required: true,
     trim: true,
+    maxlength: 100,
   },
   description: {
     type: String,
@@ -14,7 +15,18 @@ const groupSchema = new mongoose.Schema({
   },
   emoji: {
     type: String,
-    default: '💰',
+    default: '🏖',
+  },
+  groupType: {
+    type: String,
+    enum: ['TRIP', 'HOUSE', 'ONE_TIME', 'FOREVER'],
+    default: 'ONE_TIME',
+  },
+  renewalDay: {
+    type: Number,
+    min: 1,
+    max: 28,
+    default: 1,
   },
   currency: {
     type: String,
@@ -38,6 +50,22 @@ const groupSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  /**
+   * Monotonically increasing version number. Incremented on every ledger-changing
+   * operation (expense create/edit/delete, payment confirmed). Used by SettlementPlans
+   * to detect staleness.
+   */
+  ledgerVersion: {
+    type: Number,
+    default: 0,
+  },
+  expiresAt: {
+    type:    Date,
+    default: null,
+    index:   { expireAfterSeconds: 0 },
+  },
 }, { timestamps: true });
+
+groupSchema.index({ members: 1, isArchived: 1, updatedAt: -1 });
 
 module.exports = mongoose.model('Group', groupSchema);

@@ -2,6 +2,11 @@ const Settlement = require('../models/Settlement');
 const Group = require('../models/Group');
 const { AppError } = require('../middleware/errorHandler');
 
+/**
+ * Convert decimal amount (e.g. 100.50) to integer minor units (10050).
+ */
+const toMinorUnits = (decimal) => Math.round(Number(decimal) * 100);
+
 // @desc    Mark a debt as settled in real life
 // @route   POST /api/settlements
 // @access  Private
@@ -25,11 +30,16 @@ const markSettled = async (req, res, next) => {
       return next(new AppError('You cannot settle a debt with yourself', 400));
     }
 
+    const amountMinor = toMinorUnits(amount);
+    if (amountMinor < 1) {
+      return next(new AppError('Settlement amount must be at least 0.01', 400));
+    }
+
     const settlement = await Settlement.create({
       group: groupId,
       fromUser: req.user.id,
       toUser: toUserId,
-      amount,
+      amountMinor,
       note: note || '',
     });
 

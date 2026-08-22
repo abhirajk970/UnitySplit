@@ -1,61 +1,64 @@
 /**
- * Min Cash Flow Algorithm to simplify debts
- * @param {Array} transactions - Array of { from: String, to: String, amount: Number }
- * @returns {Array} - Simplified array of { from: String, to: String, amount: Number }
+ * Min Cash Flow Algorithm — simplifies a debt graph to the minimum number of transactions.
+ *
+ * All amounts are in INTEGER minor units (e.g. paise). No floating-point arithmetic.
+ *
+ * @param {Array<{from: string, to: string, amountMinor: number}>} transactions
+ *   Array of debts: `from` owes `amountMinor` to `to`.
+ * @returns {Array<{from: string, to: string, amountMinor: number}>}
+ *   Simplified set of payments that settles all debts.
  */
 function minimizeCashFlow(transactions) {
   const balances = {};
 
-  // 1. Calculate net balance for each person
+  // 1. Calculate net balance for each person (in integer minor units)
   for (const t of transactions) {
     if (!balances[t.from]) balances[t.from] = 0;
     if (!balances[t.to]) balances[t.to] = 0;
 
-    balances[t.from] -= t.amount; // they owe money
-    balances[t.to] += t.amount;   // they are owed money
+    balances[t.from] -= t.amountMinor; // they owe money (net negative)
+    balances[t.to]   += t.amountMinor; // they are owed money (net positive)
   }
 
-  // 2. Separate into Debtors and Creditors
-  const debtors = [];
+  // 2. Separate into debtors (negative balance) and creditors (positive balance)
+  const debtors   = [];
   const creditors = [];
 
   for (const [user, balance] of Object.entries(balances)) {
     if (balance > 0) {
       creditors.push({ user, amount: balance });
     } else if (balance < 0) {
-      debtors.push({ user, amount: -balance });
+      debtors.push({ user, amount: -balance }); // store as positive
     }
+    // balance === 0 → already settled, skip
   }
 
-  // 3. Greedy algorithm to settle debts
-  const result = [];
-  let d = 0; // debtor index
-  let c = 0; // creditor index
-
-  // Standard O(N) sort to make the greedy choice a bit more optimal
-  // Although finding max is technically better, sorting once is O(N log N) 
-  // and iterating is O(N), which is efficient.
+  // 3. Greedy matching — pair largest debtor with largest creditor each iteration
   debtors.sort((a, b) => b.amount - a.amount);
   creditors.sort((a, b) => b.amount - a.amount);
 
+  const result = [];
+  let d = 0;
+  let c = 0;
+
   while (d < debtors.length && c < creditors.length) {
-    const debtor = debtors[d];
+    const debtor   = debtors[d];
     const creditor = creditors[c];
 
-    const settledAmount = Math.min(debtor.amount, creditor.amount);
+    const settled = Math.min(debtor.amount, creditor.amount);
 
     result.push({
       from: debtor.user,
       to: creditor.user,
-      amount: Number(settledAmount.toFixed(2))
+      amountMinor: settled, // integer minor units
     });
 
-    debtor.amount -= settledAmount;
-    creditor.amount -= settledAmount;
+    debtor.amount   -= settled;
+    creditor.amount -= settled;
 
-    // Fix precision issues
-    if (Math.abs(debtor.amount) < 0.01) d++;
-    if (Math.abs(creditor.amount) < 0.01) c++;
+    // Move past exhausted entries (use 0 threshold since all values are integers)
+    if (debtor.amount === 0) d++;
+    if (creditor.amount === 0) c++;
   }
 
   return result;

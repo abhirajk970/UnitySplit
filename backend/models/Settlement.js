@@ -1,8 +1,10 @@
 const mongoose = require('mongoose');
 
 /**
- * Tracks real-world settlements between users within a group.
- * Created when a user confirms they have physically paid another user.
+ * Tracks real-world payment settlements between users within a group.
+ * Created when a user marks that they have physically paid another user.
+ *
+ * IMPORTANT: amountMinor is stored in integer minor units (e.g. paise).
  */
 const settlementSchema = new mongoose.Schema({
   group: {
@@ -20,10 +22,15 @@ const settlementSchema = new mongoose.Schema({
     ref: 'User',
     required: true,
   },
-  amount: {
+  // Amount paid, in minor units (integer)
+  amountMinor: {
     type: Number,
     required: true,
-    min: [0.01, 'Amount must be positive'],
+    min: [1, 'Amount must be at least 1 minor unit'],
+    validate: {
+      validator: Number.isInteger,
+      message: 'amountMinor must be an integer (minor currency units)',
+    },
   },
   note: {
     type: String,
@@ -34,6 +41,13 @@ const settlementSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
+  expiresAt: {
+    type:    Date,
+    default: null,
+    index:   { expireAfterSeconds: 0 },
+  },
 }, { timestamps: true });
+
+settlementSchema.index({ group: 1, settledAt: -1 });
 
 module.exports = mongoose.model('Settlement', settlementSchema);
